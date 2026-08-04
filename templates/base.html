@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{{ site_name }} — {{ site_tagline }}{% endblock %}</title>
+<meta name="description" content="{{ site_description if site_description is defined else '' }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container site-header__bar">
+    <a href="{{ url_for('index') }}" class="brand">
+      <span class="brand__mark">⚡</span>
+      <span class="brand__name">{{ site_name }}</span>
+    </a>
+    <button class="nav-toggle" aria-label="Меню">☰</button>
+    <ul class="nav">
+      <li><a href="{{ url_for('index') }}" class="{{ 'is-active' if request.endpoint == 'index' }}">Главная</a></li>
+      <li><a href="{{ url_for('catalog') }}" class="{{ 'is-active' if request.endpoint in ('catalog','product_detail') }}">Каталог</a></li>
+      <li><a href="{{ url_for('portfolio') }}" class="{{ 'is-active' if request.endpoint in ('portfolio','portfolio_detail') }}">Наши работы</a></li>
+      <li><a href="{{ url_for('price') }}" class="{{ 'is-active' if request.endpoint == 'price' }}">Прайс-лист</a></li>
+      <li><a href="{{ url_for('centers') }}" class="{{ 'is-active' if request.endpoint == 'centers' }}">Центры</a></li>
+    </ul>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container" style="padding-top:20px;">
+      {% for category, message in messages %}
+        <div class="flash flash--{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main>
+{% block content %}{% endblock %}
+</main>
+
+<div class="hazard" role="presentation"></div>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <h4>{{ site_name }}</h4>
+        <p>{{ site_tagline }}. Кастомная сборка, тюнинг и ремонт электротранспорта — от диагностики до финальной обкатки.</p>
+      </div>
+      <div>
+        <h4>Разделы</h4>
+        <a href="{{ url_for('catalog') }}">Каталог техники</a>
+        <a href="{{ url_for('portfolio') }}">Наши работы</a>
+        <a href="{{ url_for('price') }}">Прайс-лист</a>
+        <a href="{{ url_for('centers') }}">Сервисные центры</a>
+      </div>
+      <div>
+        <h4>Связь</h4>
+        <a href="tel:{{ contact_phone }}">{{ contact_phone }}</a>
+        <a href="{{ contact_telegram }}" target="_blank" rel="noopener">Telegram-бот записи</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© {{ 2026 }} {{ site_name }}</span>
+      <span class="mono">Все заявки — без предоплаты онлайн</span>
+    </div>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

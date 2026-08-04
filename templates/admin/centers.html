@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+
+<h1>Сервисные центры</h1>
+<p style="color:var(--muted);">Общие с Telegram-ботом — изменения здесь появятся и в боте, и наоборот.</p>
+
+{% if items %}
+<table class="admin-table">
+  <thead><tr><th>#</th><th>Название</th><th>Адрес</th><th></th></tr></thead>
+  <tbody>
+    {% for c in items %}
+    <tr>
+      <td>{{ c.id }}</td>
+      <td>{{ c.name }}</td>
+      <td>{{ c.address }}</td>
+      <td><a class="icon-link icon-link--danger" href="{{ url_for('admin_center_delete', center_id=c.id) }}" onclick="return confirm('Удалить адрес?');">🗑 Удалить</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state" style="margin-top:20px;">Адреса пока не добавлены.</div>
+{% endif %}
+
+<div class="admin-form">
+  <h3 style="margin-top:0;">Добавить сервисный центр</h3>
+  <form method="post">
+    <div class="form-field">
+      <label for="c-name">Название</label>
+      <input id="c-name" type="text" name="name" required>
+    </div>
+    <div class="form-field">
+      <label for="c-address">Адрес</label>
+      <input id="c-address" type="text" name="address" required>
+    </div>
+    <button type="submit" class="btn btn--accent">Добавить</button>
+  </form>
+</div>
+
+{% endblock %}

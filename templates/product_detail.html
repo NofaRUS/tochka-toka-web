@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import media %}
+{% block title %}{{ product.name }} — {{ site_name }}{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div class="container">
+    <span class="section__eyebrow">Позиция №{{ '%03d'|format(product.id) }} · {{ product.category }}</span>
+    <h1>{{ product.name }}</h1>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container detail-grid">
+    <div>
+      {{ media(product.image, '⚡', 'Фото скоро появится', style='aspect-ratio:16/11; margin-bottom:24px;') }}
+      <h3>Описание</h3>
+      <p style="color:var(--muted);">{{ product.description }}</p>
+
+      {% if product.specs %}
+      <h3 style="margin-top:28px;">Характеристики</h3>
+      <div class="hero__panel" style="padding:0;">
+        {% for spec in product.specs.split('|') %}
+          {% set parts = spec.split(':') %}
+          <div class="spec-row">
+            <span>{{ parts[0].strip() }}</span>
+            <span>{{ parts[1].strip() if parts|length > 1 else '' }}</span>
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="card__price" style="font-size:24px; margin-top:24px;">{{ product.price }}</div>
+    </div>
+    <div>
+      {% set product_id = product.id %}
+      {% set product_name = product.name %}
+      {% include "_order_form.html" %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

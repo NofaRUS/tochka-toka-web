@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Заявка отправлена — {{ site_name }}{% endblock %}
+{% block content %}
+
+<section class="section" style="padding-top:100px; padding-bottom:100px;">
+  <div class="container" style="max-width:560px; text-align:center;">
+    <span class="ticket-label">⚡ Наряд № {{ '%04d'|format(order_id) }} принят</span>
+    <h1 style="margin-top:16px;">Заявка отправлена</h1>
+    <p style="color:var(--muted); margin-bottom:28px;">
+      Мы получили вашу заявку и свяжемся с вами в ближайшее время, чтобы уточнить детали.
+      Предоплата онлайн не требуется.
+    </p>
+    <a href="{{ url_for('index') }}" class="btn btn--accent">На главную</a>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import media %}
+{% block title %}{{ item.title }} — {{ site_name }}{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div class="container">
+    <span class="section__eyebrow">Работа №{{ '%03d'|format(item.id) }} · {{ item.tag }}</span>
+    <h1>{{ item.title }}</h1>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container detail-grid">
+    <div>
+      {{ media(item.image, '📷', 'Фото скоро появится', style='aspect-ratio:16/11; margin-bottom:24px;') }}
+      <h3>Об этой работе</h3>
+      <p style="color:var(--muted);">{{ item.description }}</p>
+    </div>
+    <div>
+      <div class="order-panel">
+        <span class="ticket-label mono">⚡ Хочу так же</span>
+        <h3 style="margin-top:8px;">Обсудить похожий проект</h3>
+        <p style="color:var(--muted); font-size:14px; margin-top:-4px;">
+          Опишите вашу технику и задачу — предложим варианты и смету.
+        </p>
+        <a href="{{ contact_telegram }}" target="_blank" rel="noopener" class="btn btn--accent btn--block">Написать в Telegram</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

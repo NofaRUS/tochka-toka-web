@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+
+<h1>Заявки с сайта</h1>
+<p style="color:var(--muted);">Заявки без предоплаты — свяжитесь с клиентом по указанному телефону.</p>
+
+{% if orders %}
+<table class="admin-table">
+  <thead>
+    <tr><th>#</th><th>Имя</th><th>Телефон</th><th>Интересует</th><th>Комментарий</th><th>Статус</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for o in orders %}
+    <tr>
+      <td>{{ o.id }}</td>
+      <td>{{ o.customer_name }}</td>
+      <td>{{ o.phone }}</td>
+      <td>{{ o.product_name or '—' }}</td>
+      <td>{{ o.message or '—' }}</td>
+      <td>
+        {% if o.status == 'new' %}
+          <span class="badge badge--new">Новая</span>
+        {% else %}
+          <span class="badge badge--handled">Обработана</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if o.status == 'new' %}
+        <a class="icon-link" href="{{ url_for('admin_order_handled', order_id=o.id) }}">✅ Обработана</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state" style="margin-top:20px;">Заявок пока нет.</div>
+{% endif %}
+
+{% endblock %}

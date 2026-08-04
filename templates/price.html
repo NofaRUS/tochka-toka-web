@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Прайс-лист — {{ site_name }}{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div class="container">
+    <span class="section__eyebrow">Прайс-лист</span>
+    <h1>Стоимость услуг</h1>
+    <p>Ориентировочные цены. Точная стоимость определяется после диагностики техники.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    {% if items %}
+    <table class="price-table">
+      <thead>
+        <tr><th>Услуга</th><th>Цена</th></tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr><td>{{ item.name }}</td><td>{{ item.price }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state__icon">💰</div>
+      Прайс-лист пока не заполнен.
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% from "_macros.html" import media %}
+{% block content %}
+
+<section class="hero">
+  <div class="container hero__grid">
+    <div>
+      <span class="ticket-label">⚡ НАРЯД № 0001 — ОТКРЫТ</span>
+      <h1>Тюнинг и ремонт <em>электротранспорта</em> под ключ</h1>
+      <p class="lead">
+        Кастомная сборка, апгрейд и восстановление электросамокатов и
+        электровелосипедов. От диагностики до финальной обкатки — в одной мастерской.
+      </p>
+      <div class="hero__actions">
+        <a href="{{ url_for('catalog') }}" class="btn btn--accent">Смотреть технику</a>
+        <a href="{{ contact_telegram }}" target="_blank" rel="noopener" class="btn btn--ghost">Записаться на ремонт</a>
+      </div>
+    </div>
+    <div class="hero__panel">
+      <span class="section__eyebrow">Почему к нам</span>
+      <div class="spec-row"><span>Диагностика</span><span>перед началом работ</span></div>
+      <div class="spec-row"><span>Гарантия</span><span>на выполненные работы</span></div>
+      <div class="spec-row"><span>Оплата</span><span>после согласования сметы</span></div>
+      <div class="spec-row"><span>Запись</span><span>через сайт или Telegram-бота</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <span class="section__eyebrow">Два направления</span>
+        <h2>Тюнинг-ателье + мастерская</h2>
+      </div>
+    </div>
+    <div class="pillars">
+      <div class="pillar">
+        <span class="pillar__num mono">УЗЕЛ · ТЮНИНГ</span>
+        <h3>Кастомная сборка и апгрейд</h3>
+        <p>Прошивка и настройка контроллеров, доработка подвески, увеличение
+        запаса хода, кастомная окраска и обвес. Собираем технику под конкретные задачи —
+        от городских поездок до соревновательных заездов.</p>
+      </div>
+      <div class="pillar">
+        <span class="pillar__num mono">УЗЕЛ · РЕМОНТ</span>
+        <h3>Диагностика и восстановление</h3>
+        <p>Ремонт электроники, замена аккумуляторных блоков, восстановление
+        после падений и ДТП. Полная диагностика перед началом работ и понятная смета.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--panel">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <span class="section__eyebrow">Витрина</span>
+        <h2>Техника в наличии</h2>
+        <p class="section__desc">Несколько позиций из каталога — полный список и актуальные цены на странице каталога.</p>
+      </div>
+      <a href="{{ url_for('catalog') }}" class="btn btn--ghost">Весь каталог</a>
+    </div>
+
+    {% if products %}
+    <div class="grid">
+      {% for p in products %}
+      <a class="card" href="{{ url_for('product_detail', product_id=p.id) }}">
+        <div class="card__ticket">
+          <span>Позиция №{{ '%03d'|format(p.id) }}</span>
+          <span class="card__tag">{{ p.category }}</span>
+        </div>
+        {{ media(p.image, '⚡', 'Фото скоро появится') }}
+        <div class="card__body">
+          <div class="card__title">{{ p.name }}</div>
+          <div class="card__desc">{{ p.description[:90] }}{% if p.description|length > 90 %}…{% endif %}</div>
+          <div class="card__price">{{ p.price }}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state__icon">🛠</div>
+      Витрина пока пуста — добавьте первую позицию через админ-панель.
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <span class="section__eyebrow">Портфолио</span>
+        <h2>Наши работы</h2>
+        <p class="section__desc">Примеры проектов — от точечного апгрейда до полной кастом-сборки.</p>
+      </div>
+      <a href="{{ url_for('portfolio') }}" class="btn btn--ghost">Все работы</a>
+    </div>
+
+    {% if portfolio %}
+    <div class="grid">
+      {% for item in portfolio %}
+      <a class="card" href="{{ url_for('portfolio_detail', item_id=item.id) }}">
+        <div class="card__ticket">
+          <span>Работа №{{ '%03d'|format(item.id) }}</span>
+          <span class="card__tag">{{ item.tag }}</span>
+        </div>
+        {{ media(item.image, '📷', 'Фото скоро появится') }}
+        <div class="card__body">
+          <div class="card__title">{{ item.title }}</div>
+          <div class="card__desc">{{ item.description[:110] }}{% if item.description|length > 110 %}…{% endif %}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state__icon">📷</div>
+      Работы ещё не добавлены — они появятся здесь после первых заказов.
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

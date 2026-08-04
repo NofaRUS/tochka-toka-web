@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import media %}
+{% block title %}Наши работы — {{ site_name }}{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div class="container">
+    <span class="section__eyebrow">Портфолио</span>
+    <h1>Наши работы</h1>
+    <p>Примеры выполненных проектов — от точечного тюнинга до полного восстановления техники.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    {% if items %}
+    <div class="grid">
+      {% for item in items %}
+      <a class="card" href="{{ url_for('portfolio_detail', item_id=item.id) }}">
+        <div class="card__ticket">
+          <span>Работа №{{ '%03d'|format(item.id) }}</span>
+          <span class="card__tag">{{ item.tag }}</span>
+        </div>
+        {{ media(item.image, '📷', 'Фото скоро появится') }}
+        <div class="card__body">
+          <div class="card__title">{{ item.title }}</div>
+          <div class="card__desc">{{ item.description[:110] }}{% if item.description|length > 110 %}…{% endif %}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state__icon">📷</div>
+      Работы ещё не добавлены.
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}
