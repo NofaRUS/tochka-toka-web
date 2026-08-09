@@ -1,0 +1,93 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+
+<h1>Новый акт о проделанной работе</h1>
+<p style="color:var(--muted);">Выберите использованные материалы — они будут списаны со склада при сохранении акта.</p>
+
+{% if not stock_items %}
+<div class="empty-state" style="margin-top:20px;">
+  На складе нет ни одной позиции. Сначала добавьте материалы на
+  <a href="{{ url_for('admin_warehouse_items') }}" style="color:var(--accent);">странице «Позиции склада»</a>.
+</div>
+{% else %}
+
+<form method="post" class="admin-form" style="max-width:720px;">
+  <div class="form-field">
+    <label for="a-client">Клиент / объект работ</label>
+    <input id="a-client" type="text" name="client_name" placeholder="Иванов Иван, электросамокат Xiaomi">
+  </div>
+  <div class="form-field">
+    <label for="a-desc">Описание выполненных работ</label>
+    <textarea id="a-desc" name="description" placeholder="Замена покрышки, диагностика контроллера…"></textarea>
+  </div>
+
+  <label style="display:block; font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:8px;">Использованные материалы</label>
+  <table class="admin-table" id="act-items-table">
+    <thead><tr><th>Материал</th><th style="width:120px;">Кол-во</th><th></th></tr></thead>
+    <tbody>
+      <tr class="act-item-row">
+        <td>
+          <select name="item_id[]" class="act-item-select">
+            <option value="">— выберите —</option>
+            {% for s in stock_items %}
+            <option value="{{ s.id }}" data-unit="{{ s.unit }}" data-stock="{{ s.quantity }}">
+              {{ s.sku }} — {{ s.name }} (остаток: {{ s.quantity }} {{ s.unit }})
+            </option>
+            {% endfor %}
+          </select>
+        </td>
+        <td><input type="text" name="quantity[]" placeholder="1"></td>
+        <td><button type="button" class="icon-link icon-link--danger act-remove-row" style="background:none; border:none; cursor:pointer;">🗑</button></td>
+      </tr>
+    </tbody>
+  </table>
+  <button type="button" id="act-add-row" class="btn btn--ghost" style="margin:12px 0 24px;">➕ Добавить материал</button>
+
+  <button type="submit" class="btn btn--accent">Создать акт и списать материалы</button>
+</form>
+
+<template id="act-row-template">
+  <tr class="act-item-row">
+    <td>
+      <select name="item_id[]" class="act-item-select">
+        <option value="">— выберите —</option>
+        {% for s in stock_items %}
+        <option value="{{ s.id }}" data-unit="{{ s.unit }}" data-stock="{{ s.quantity }}">
+          {{ s.sku }} — {{ s.name }} (остаток: {{ s.quantity }} {{ s.unit }})
+        </option>
+        {% endfor %}
+      </select>
+    </td>
+    <td><input type="text" name="quantity[]" placeholder="1"></td>
+    <td><button type="button" class="icon-link icon-link--danger act-remove-row" style="background:none; border:none; cursor:pointer;">🗑</button></td>
+  </tr>
+</template>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var tbody = document.querySelector('#act-items-table tbody');
+  var template = document.getElementById('act-row-template');
+
+  document.getElementById('act-add-row').addEventListener('click', function () {
+    var clone = template.content.cloneNode(true);
+    tbody.appendChild(clone);
+  });
+
+  tbody.addEventListener('click', function (e) {
+    if (e.target.classList.contains('act-remove-row')) {
+      var rows = tbody.querySelectorAll('.act-item-row');
+      if (rows.length > 1) {
+        e.target.closest('tr').remove();
+      } else {
+        e.target.closest('tr').querySelectorAll('select, input').forEach(function (el) {
+          el.value = '';
+        });
+      }
+    }
+  });
+});
+</script>
+
+{% endif %}
+
+{% endblock %}

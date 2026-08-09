@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+
+<h1>Прайс-лист</h1>
+<p style="color:var(--muted);">Общий с Telegram-ботом — изменения здесь появятся и в боте, и наоборот.</p>
+
+{% if items %}
+<table class="admin-table">
+  <thead><tr><th>#</th><th>Услуга</th><th>Цена</th><th></th></tr></thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.id }}</td>
+      <td>{{ item.name }}</td>
+      <td>{{ item.price }}</td>
+      <td><a class="icon-link icon-link--danger" href="{{ url_for('admin_price_delete', item_id=item.id) }}" onclick="return confirm('Удалить позицию?');">🗑 Удалить</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state" style="margin-top:20px;">Прайс-лист пуст.</div>
+{% endif %}
+
+<div class="admin-form">
+  <h3 style="margin-top:0;">Добавить позицию</h3>
+  <form method="post">
+    <div class="form-field">
+      <label for="pr-name">Услуга</label>
+      <input id="pr-name" type="text" name="name" required>
+    </div>
+    <div class="form-field">
+      <label for="pr-price">Цена</label>
+      <input id="pr-price" type="text" name="price" placeholder="от 3500 ₽" required>
+    </div>
+    <button type="submit" class="btn btn--accent">Добавить</button>
+  </form>
+</div>
+
+{% endblock %}

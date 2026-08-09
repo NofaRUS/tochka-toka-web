@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}Админ-панель — {{ site_name }}{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+  .admin-shell { display: flex; min-height: 100vh; }
+  .admin-side {
+    width: 240px; flex-shrink: 0; background: var(--panel);
+    border-right: 1px solid var(--line); padding: 24px 0;
+  }
+  .admin-side a {
+    display: block; padding: 12px 24px; text-decoration: none; color: var(--muted);
+    font-weight: 600; font-size: 14px; border-left: 3px solid transparent;
+  }
+  .admin-side a:hover, .admin-side a.is-active { color: var(--accent); border-left-color: var(--accent); background: var(--panel-2); }
+  .admin-main { flex: 1; padding: 32px; max-width: 980px; }
+  .admin-brand { padding: 0 24px 20px; font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:.04em; border-bottom:1px solid var(--line); margin-bottom:12px; }
+  .admin-table { width:100%; border-collapse: collapse; background: var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; margin-top:16px; }
+  .admin-table th, .admin-table td { padding: 12px 16px; border-bottom:1px solid var(--line); text-align:left; font-size:14px; }
+  .admin-table th { background: var(--panel-2); color: var(--muted); text-transform:uppercase; font-size:12px; font-family:'JetBrains Mono',monospace; }
+  .admin-table tr:last-child td { border-bottom:none; }
+  .badge { font-family:'JetBrains Mono',monospace; font-size:12px; padding:3px 8px; border-radius:999px; border:1px solid var(--line); }
+  .badge--new { color: var(--accent); border-color: var(--accent); }
+  .badge--handled { color: var(--muted); }
+  .stat-cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap:16px; margin-top:20px; }
+  .stat-card { background: var(--panel); border:1px solid var(--line); border-radius: var(--radius); padding:20px; }
+  .stat-card .n { font-family:'Oswald',sans-serif; font-size:32px; color:var(--accent); }
+  .stat-card .l { color: var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:.04em; }
+  .admin-form { background: var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px; margin-top:20px; max-width:520px; }
+  .icon-link { color: var(--muted); text-decoration:none; margin-right:12px; font-size:13px; }
+  .icon-link:hover { color: var(--accent-2); }
+  .icon-link--danger:hover { color: var(--danger); }
+  @media (max-width: 760px) { .admin-shell { flex-direction: column; } .admin-side { width:100%; display:flex; overflow-x:auto; padding:12px; } .admin-side a { padding:10px 14px; border-left:none; border-bottom:3px solid transparent; white-space:nowrap;} .admin-side a.is-active { border-bottom-color: var(--accent); } }
+</style>
+</head>
+<body>
+<div class="admin-shell">
+  <nav class="admin-side">
+    <div class="admin-brand">⚡ {{ site_name }}<br><span style="color:var(--muted); font-size:12px;">Админ-панель</span></div>
+    <a href="{{ url_for('admin_dashboard') }}" class="{{ 'is-active' if request.endpoint=='admin_dashboard' }}">Обзор</a>
+    <a href="{{ url_for('admin_orders') }}" class="{{ 'is-active' if request.endpoint=='admin_orders' }}">Заявки</a>
+    <a href="{{ url_for('admin_products') }}" class="{{ 'is-active' if request.endpoint=='admin_products' }}">Витрина</a>
+    <a href="{{ url_for('admin_portfolio') }}" class="{{ 'is-active' if request.endpoint=='admin_portfolio' }}">Портфолио</a>
+    <a href="{{ url_for('admin_price') }}" class="{{ 'is-active' if request.endpoint=='admin_price' }}">Прайс-лист</a>
+    <a href="{{ url_for('admin_centers') }}" class="{{ 'is-active' if request.endpoint=='admin_centers' }}">Сервисные центры</a>
+    <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--line); padding-left:24px; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em;">Склад</div>
+    <a href="{{ url_for('admin_warehouse') }}" class="{{ 'is-active' if request.endpoint=='admin_warehouse' }}">Обзор склада</a>
+    <a href="{{ url_for('admin_warehouse_items') }}" class="{{ 'is-active' if request.endpoint=='admin_warehouse_items' }}">Позиции и остатки</a>
+    <a href="{{ url_for('admin_acts') }}" class="{{ 'is-active' if request.endpoint in ('admin_acts','admin_act_new','admin_act_view') }}">Акты о работах</a>
+    <a href="{{ url_for('admin_inventory') }}" class="{{ 'is-active' if request.endpoint in ('admin_inventory','admin_inventory_view') }}">Инвентаризация</a>
+    <a href="{{ url_for('admin_warehouse_movements') }}" class="{{ 'is-active' if request.endpoint=='admin_warehouse_movements' }}">История движений</a>
+    <a href="{{ url_for('admin_logout') }}" style="margin-top:16px; border-top:1px solid var(--line); padding-top:16px;">Выйти</a>
+  </nav>
+  <main class="admin-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash flash--{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block admin_content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

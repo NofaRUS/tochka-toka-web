@@ -1,0 +1,73 @@
+{% extends "admin/base.html" %}
+{% from "_macros.html" import media %}
+{% block admin_content %}
+
+<h1>Витрина техники</h1>
+<p style="color:var(--muted);">Товары показываются на сайте, только если включены («Активен»).</p>
+
+{% if products %}
+<table class="admin-table">
+  <thead>
+    <tr><th>#</th><th>Фото</th><th>Название</th><th>Категория</th><th>Цена</th><th>Статус</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for p in products %}
+    <tr>
+      <td>{{ p.id }}</td>
+      <td style="width:64px;">{{ media(p.image, '⚡', '', style='width:56px;height:42px;') }}</td>
+      <td>{{ p.name }}</td>
+      <td>{{ p.category or '—' }}</td>
+      <td>{{ p.price }}</td>
+      <td>
+        {% if p.is_active %}
+          <span class="badge badge--new">Активен</span>
+        {% else %}
+          <span class="badge badge--handled">Скрыт</span>
+        {% endif %}
+      </td>
+      <td>
+        <a class="icon-link" href="{{ url_for('admin_product_toggle', product_id=p.id) }}">{{ '🙈 Скрыть' if p.is_active else '👁 Показать' }}</a>
+        <a class="icon-link icon-link--danger" href="{{ url_for('admin_product_delete', product_id=p.id) }}" onclick="return confirm('Удалить товар?');">🗑 Удалить</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state" style="margin-top:20px;">Витрина пуста.</div>
+{% endif %}
+
+<div class="admin-form">
+  <h3 style="margin-top:0;">Добавить позицию</h3>
+  <form method="post" enctype="multipart/form-data">
+    <div class="form-field">
+      <label for="p-name">Название</label>
+      <input id="p-name" type="text" name="name" required>
+    </div>
+    <div class="form-field">
+      <label for="p-category">Категория</label>
+      <input id="p-category" type="text" name="category" placeholder="Электросамокаты">
+    </div>
+    <div class="form-field">
+      <label for="p-price">Цена</label>
+      <input id="p-price" type="text" name="price" placeholder="от 89 000 ₽" required>
+    </div>
+    <div class="form-field">
+      <label for="p-desc">Описание</label>
+      <textarea id="p-desc" name="description"></textarea>
+    </div>
+    <div class="form-field">
+      <label for="p-specs">Характеристики</label>
+      <input id="p-specs" type="text" name="specs" placeholder="Мотор: 800 Вт | Запас хода: 60 км">
+      <div style="color:var(--muted); font-size:12px; margin-top:4px;">Формат: «Параметр: значение», через « | »</div>
+    </div>
+    <div class="form-field">
+      <label for="p-image">Фото</label>
+      <input id="p-image" type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
+      <div style="color:var(--muted); font-size:12px; margin-top:4px;">JPG, PNG, WEBP или GIF, до 8 МБ. Можно оставить пустым — на сайте будет плейсхолдер.</div>
+    </div>
+    <button type="submit" class="btn btn--accent">Добавить</button>
+  </form>
+</div>
+
+{% endblock %}

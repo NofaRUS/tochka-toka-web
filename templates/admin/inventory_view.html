@@ -1,0 +1,62 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+
+<a href="{{ url_for('admin_inventory') }}" class="icon-link">← Все инвентаризации</a>
+
+<h1 style="margin-top:12px;">{{ check.title }}</h1>
+<p style="color:var(--muted);">
+  {{ check.created_at[:16].replace('T',' ') }}
+  {% if check.status == 'completed' %} · завершена {{ check.completed_at[:16].replace('T',' ') }}{% endif %}
+</p>
+
+{% if not check.lines %}
+<div class="empty-state" style="margin-top:20px;">На момент запуска на складе не было позиций для сверки.</div>
+
+{% elif check.status == 'draft' %}
+<form method="post">
+  <table class="admin-table" style="margin-top:16px;">
+    <thead><tr><th>Артикул</th><th>Название</th><th>По системе</th><th style="width:160px;">Фактически посчитано</th></tr></thead>
+    <tbody>
+      {% for i in check.lines %}
+      <tr>
+        <td class="mono">{{ i.sku }}</td>
+        <td>{{ i.item_name }}</td>
+        <td class="mono">{{ i.expected_qty }} {{ i.unit }}</td>
+        <td><input type="text" name="actual_{{ i.id }}" placeholder="{{ i.expected_qty }}"></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p style="color:var(--muted); font-size:13px; margin-top:12px;">
+    Позиции без введённого фактического количества останутся без изменений.
+    После сохранения остатки на складе будут скорректированы по факту.
+  </p>
+  <button type="submit" class="btn btn--accent" style="margin-top:8px;">Завершить и сверить склад</button>
+</form>
+
+{% else %}
+{% set diffs = check.lines | selectattr('diff') | list %}
+<table class="admin-table" style="margin-top:16px;">
+  <thead><tr><th>Артикул</th><th>Название</th><th>По системе</th><th>Фактически</th><th>Расхождение</th></tr></thead>
+  <tbody>
+    {% for i in check.lines %}
+    <tr>
+      <td class="mono">{{ i.sku }}</td>
+      <td>{{ i.item_name }}</td>
+      <td class="mono">{{ i.expected_qty }} {{ i.unit }}</td>
+      <td class="mono">{{ i.actual_qty if i.actual_qty is not none else '—' }}</td>
+      <td class="mono" style="{{ 'color:var(--danger);' if i.diff and i.diff != 0 else 'color:var(--muted);' }}">
+        {% if i.diff is none %}—{% else %}{{ '+' if i.diff > 0 }}{{ i.diff }}{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% if diffs %}
+<p style="color:var(--danger); margin-top:16px;">⚠ Найдено расхождений: {{ diffs|length }}. Остатки на складе уже скорректированы под фактические.</p>
+{% else %}
+<p style="color:var(--accent-2); margin-top:16px;">✅ Расхождений не найдено — фактические остатки совпали с системными.</p>
+{% endif %}
+{% endif %}
+
+{% endblock %}

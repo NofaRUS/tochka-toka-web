@@ -1,0 +1,101 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+
+<h1>Позиции склада</h1>
+<p style="color:var(--muted);">Артикулы, цены и текущие остатки. Количество меняется через «Корректировку» — так вся история остаётся в журнале движений.</p>
+
+{% if items %}
+<table class="admin-table">
+  <thead>
+    <tr><th>Артикул</th><th>Название</th><th>Остаток</th><th>Цена</th><th>Стоимость</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for i in items %}
+    <tr>
+      <td class="mono">{{ i.sku }}</td>
+      <td>{{ i.name }}</td>
+      <td style="{{ 'color:var(--danger);' if i.quantity <= i.min_quantity }}">
+        {{ i.quantity }} {{ i.unit }}
+        {% if i.quantity <= i.min_quantity %}<span class="badge" style="border-color:var(--danger); color:var(--danger);">низкий</span>{% endif %}
+      </td>
+      <td class="mono">{{ '%.2f'|format(i.price) }} ₽</td>
+      <td class="mono">{{ '%.0f'|format(i.quantity * i.price) }} ₽</td>
+      <td style="white-space:nowrap;">
+        <details style="display:inline-block;">
+          <summary class="icon-link" style="cursor:pointer; display:inline;">⚖ Корректировка</summary>
+          <form method="post" action="{{ url_for('admin_warehouse_item_adjust', item_id=i.id) }}" style="margin-top:10px; min-width:220px;">
+            <div class="form-field">
+              <label>Изменение (+/-)</label>
+              <input type="text" name="delta" placeholder="например -2 или 10" required>
+            </div>
+            <div class="form-field">
+              <label>Причина</label>
+              <input type="text" name="note" placeholder="Приход / списание брака / …">
+            </div>
+            <button type="submit" class="btn btn--accent" style="padding:8px 16px; font-size:12px;">Применить</button>
+          </form>
+        </details>
+        <details style="display:inline-block; margin-left:8px;">
+          <summary class="icon-link" style="cursor:pointer; display:inline;">✏ Изменить</summary>
+          <form method="post" action="{{ url_for('admin_warehouse_item_edit', item_id=i.id) }}" style="margin-top:10px; min-width:220px;">
+            <div class="form-field">
+              <label>Название</label>
+              <input type="text" name="name" value="{{ i.name }}" required>
+            </div>
+            <div class="form-field">
+              <label>Ед. изм.</label>
+              <input type="text" name="unit" value="{{ i.unit }}">
+            </div>
+            <div class="form-field">
+              <label>Цена, ₽</label>
+              <input type="text" name="price" value="{{ i.price }}">
+            </div>
+            <div class="form-field">
+              <label>Мин. остаток</label>
+              <input type="text" name="min_quantity" value="{{ i.min_quantity }}">
+            </div>
+            <button type="submit" class="btn btn--accent" style="padding:8px 16px; font-size:12px;">Сохранить</button>
+          </form>
+        </details>
+        <a class="icon-link icon-link--danger" style="margin-left:8px;" href="{{ url_for('admin_warehouse_item_delete', item_id=i.id) }}" onclick="return confirm('Удалить позицию и её историю движений?');">🗑</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state" style="margin-top:20px;">На складе пока нет позиций.</div>
+{% endif %}
+
+<div class="admin-form">
+  <h3 style="margin-top:0;">Добавить позицию</h3>
+  <form method="post">
+    <div class="form-field">
+      <label for="s-sku">Артикул</label>
+      <input id="s-sku" type="text" name="sku" placeholder="TIRE-8.5-001" required>
+    </div>
+    <div class="form-field">
+      <label for="s-name">Название</label>
+      <input id="s-name" type="text" name="name" placeholder="Покрышка 8.5&quot;" required>
+    </div>
+    <div class="form-field">
+      <label for="s-unit">Единица измерения</label>
+      <input id="s-unit" type="text" name="unit" value="шт" placeholder="шт / л / кг / м">
+    </div>
+    <div class="form-field">
+      <label for="s-quantity">Начальный остаток</label>
+      <input id="s-quantity" type="text" name="quantity" value="0">
+    </div>
+    <div class="form-field">
+      <label for="s-price">Цена за единицу, ₽</label>
+      <input id="s-price" type="text" name="price" value="0">
+    </div>
+    <div class="form-field">
+      <label for="s-min">Минимальный остаток (для предупреждений)</label>
+      <input id="s-min" type="text" name="min_quantity" value="0">
+    </div>
+    <button type="submit" class="btn btn--accent">Добавить</button>
+  </form>
+</div>
+
+{% endblock %}

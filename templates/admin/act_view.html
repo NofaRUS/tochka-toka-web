@@ -1,0 +1,83 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+
+<style>
+  @media print {
+    .admin-side, .no-print { display: none !important; }
+    .admin-main { padding: 0 !important; max-width: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+    .act-sheet { border: none !important; }
+    .act-sheet, .act-sheet * { color: #000 !important; background: #fff !important; }
+    .act-table th, .act-table td { border-color: #999 !important; }
+  }
+  .act-sheet {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 32px; max-width: 760px;
+  }
+  .act-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+  .act-table th, .act-table td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; font-size: 14px; }
+  .act-table th { background: var(--panel-2); font-family:'JetBrains Mono',monospace; font-size:12px; text-transform:uppercase; color:var(--muted); }
+  .act-table td:last-child, .act-table th:last-child { text-align:right; }
+</style>
+
+<div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+  <a href="{{ url_for('admin_acts') }}" class="icon-link">← Все акты</a>
+  <div>
+    <button onclick="window.print()" class="btn btn--ghost">🖨 Печать / PDF</button>
+    <a href="{{ url_for('admin_act_delete', act_id=act.id) }}" class="btn btn--ghost" style="color:var(--danger); border-color:var(--danger);" onclick="return confirm('Удалить акт? Материалы вернутся на склад.');">Удалить</a>
+  </div>
+</div>
+
+<div class="act-sheet">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+    <div>
+      <h2 style="margin-bottom:4px;">{{ site_name }}</h2>
+      <div style="color:var(--muted); font-size:13px;">{{ site_tagline }}</div>
+    </div>
+    <div style="text-align:right;">
+      <div class="mono" style="font-size:18px; color:var(--accent);">{{ act.act_number }}</div>
+      <div style="color:var(--muted); font-size:13px;">от {{ act.created_at[:10] }}</div>
+    </div>
+  </div>
+
+  <h1 style="margin-top:28px; font-size:22px;">Акт о проделанной работе</h1>
+
+  <div class="spec-row"><span>Клиент / объект</span><span>{{ act.client_name or '—' }}</span></div>
+
+  {% if act.description %}
+  <h3 style="margin-top:24px;">Описание работ</h3>
+  <p style="color:var(--muted);">{{ act.description }}</p>
+  {% endif %}
+
+  <h3 style="margin-top:24px;">Использованные материалы</h3>
+  {% if act.lines %}
+  <table class="act-table">
+    <thead>
+      <tr><th>Артикул</th><th>Наименование</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr>
+    </thead>
+    <tbody>
+      {% for line in act.lines %}
+      <tr>
+        <td class="mono">{{ line.sku or '—' }}</td>
+        <td>{{ line.item_name }}</td>
+        <td>{{ line.quantity }} {{ line.unit }}</td>
+        <td class="mono">{{ '%.2f'|format(line.price) }} ₽</td>
+        <td class="mono">{{ '%.2f'|format(line.quantity * line.price) }} ₽</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div style="text-align:right; margin-top:16px; font-family:'JetBrains Mono',monospace; font-size:18px; color:var(--accent);">
+    Итого: {{ '%.2f'|format(act.total) }} ₽
+  </div>
+  {% else %}
+  <p style="color:var(--muted);">Материалы не указаны.</p>
+  {% endif %}
+
+  <div style="margin-top:48px; display:flex; justify-content:space-between; color:var(--muted); font-size:13px;">
+    <div>Исполнитель: ______________________</div>
+    <div>Клиент: ______________________</div>
+  </div>
+</div>
+
+{% endblock %}

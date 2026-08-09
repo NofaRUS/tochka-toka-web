@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+
+<h1>История движений склада</h1>
+<p style="color:var(--muted);">Все изменения остатков: акты, инвентаризации и ручные корректировки.</p>
+
+{% if movements %}
+<table class="admin-table">
+  <thead><tr><th>Дата</th><th>Артикул</th><th>Название</th><th>Изменение</th><th>Причина</th><th>Комментарий</th></tr></thead>
+  <tbody>
+    {% for m in movements %}
+    <tr>
+      <td class="mono">{{ m.created_at[:16].replace('T',' ') }}</td>
+      <td class="mono">{{ m.sku }}</td>
+      <td>{{ m.item_name }}</td>
+      <td class="mono" style="{{ 'color:var(--accent-2);' if m.change_qty > 0 else 'color:var(--danger);' }}">
+        {{ '+' if m.change_qty > 0 }}{{ m.change_qty }}
+      </td>
+      <td>
+        {% if m.reason == 'act' %}<span class="badge">Акт</span>
+        {% elif m.reason == 'act_cancelled' %}<span class="badge">Возврат (акт удалён)</span>
+        {% elif m.reason == 'inventory' %}<span class="badge">Инвентаризация</span>
+        {% else %}<span class="badge">Вручную</span>{% endif %}
+      </td>
+      <td style="color:var(--muted);">{{ m.reference or '—' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state" style="margin-top:20px;">Движений пока не было.</div>
+{% endif %}
+
+{% endblock %}

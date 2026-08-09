@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import media %}
+{% block title %}Каталог техники — {{ site_name }}{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div class="container">
+    <span class="section__eyebrow">Витрина</span>
+    <h1>Каталог техники</h1>
+    <p>Электросамокаты, электровелосипеды и кастомные сборки в наличии. Точную цену и сроки уточним после заявки.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    {% if categories %}
+    <div class="filters">
+      <a href="{{ url_for('catalog') }}" class="filter-pill {{ 'is-active' if not active_category }}">Все</a>
+      {% for c in categories %}
+      <a href="{{ url_for('catalog', category=c) }}" class="filter-pill {{ 'is-active' if active_category == c }}">{{ c }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if products %}
+    <div class="grid">
+      {% for p in products %}
+      <a class="card" href="{{ url_for('product_detail', product_id=p.id) }}">
+        <div class="card__ticket">
+          <span>Позиция №{{ '%03d'|format(p.id) }}</span>
+          <span class="card__tag">{{ p.category }}</span>
+        </div>
+        {{ media(p.image, '⚡', 'Фото скоро появится') }}
+        <div class="card__body">
+          <div class="card__title">{{ p.name }}</div>
+          <div class="card__desc">{{ p.description[:90] }}{% if p.description|length > 90 %}…{% endif %}</div>
+          <div class="card__price">{{ p.price }}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state__icon">🛠</div>
+      В этой категории пока пусто.
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

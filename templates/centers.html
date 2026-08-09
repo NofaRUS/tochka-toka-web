@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Сервисные центры — {{ site_name }}{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div class="container">
+    <span class="section__eyebrow">Где нас найти</span>
+    <h1>Сервисные центры</h1>
+    <p>Адреса точек приёма техники в ремонт и тюнинг.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    {% if items %}
+    <div class="centers-grid">
+      {% for c in items %}
+      <div class="center-card">
+        <h3>📍 {{ c.name }}</h3>
+        <address>{{ c.address }}</address>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state__icon">📍</div>
+      Адреса пока не добавлены.
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

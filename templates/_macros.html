@@ -1,0 +1,12 @@
+{% macro media(image, icon='⚡', label='Фото скоро появится', style='') %}
+{% if image %}
+<div class="media-photo" style="{{ style }}">
+  <img src="{{ url_for('static', filename='uploads/' + image) }}" alt="">
+</div>
+{% else %}
+<div class="media-ph" style="{{ style }}">
+  <span class="media-ph__icon">{{ icon }}</span>
+  <span class="media-ph__label">{{ label }}</span>
+</div>
+{% endif %}
+{% endmacro %}

@@ -1,0 +1,24 @@
+<div class="order-panel">
+  <span class="ticket-label mono">⚡ Заявка без предоплаты</span>
+  <h3 style="margin-top:8px;">Оставить заявку</h3>
+  <p style="color:var(--muted); font-size:14px; margin-top:-4px;">
+    Мы свяжемся с вами, чтобы уточнить детали и стоимость. Оплата — только после согласования.
+  </p>
+  <form method="post" action="{{ url_for('create_order') }}">
+    <input type="hidden" name="product_id" value="{{ product_id|default('') }}">
+    <input type="hidden" name="product_name" value="{{ product_name|default('') }}">
+    <div class="form-field">
+      <label for="order-name">Ваше имя</label>
+      <input id="order-name" type="text" name="name" required>
+    </div>
+    <div class="form-field">
+      <label for="order-phone">Телефон</label>
+      <input id="order-phone" type="tel" name="phone" required placeholder="+7 ...">
+    </div>
+    <div class="form-field">
+      <label for="order-message">Комментарий (необязательно)</label>
+      <textarea id="order-message" name="message" placeholder="Например, желаемые сроки или вопрос"></textarea>
+    </div>
+    <button type="submit" class="btn btn--accent btn--block">Отправить заявку</button>
+  </form>
+</div>

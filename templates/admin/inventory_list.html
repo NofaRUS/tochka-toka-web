@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+
+<h1>Инвентаризация</h1>
+<p style="color:var(--muted);">Сверка фактического количества расходных материалов с тем, что числится на складе.</p>
+
+<div class="admin-form" style="max-width:480px;">
+  <h3 style="margin-top:0;">Начать новую инвентаризацию</h3>
+  <p style="color:var(--muted); font-size:13px; margin-top:-8px;">
+    Зафиксирует текущие остатки склада как «ожидаемые» — дальше внесёте фактически посчитанное количество.
+  </p>
+  <form method="post">
+    <div class="form-field">
+      <label for="i-title">Название (необязательно)</label>
+      <input id="i-title" type="text" name="title" placeholder="Инвентаризация {{ 2026 }}">
+    </div>
+    <button type="submit" class="btn btn--accent">Начать инвентаризацию</button>
+  </form>
+</div>
+
+{% if checks %}
+<table class="admin-table" style="margin-top:28px;">
+  <thead><tr><th>Дата</th><th>Название</th><th>Статус</th><th></th></tr></thead>
+  <tbody>
+    {% for c in checks %}
+    <tr>
+      <td class="mono">{{ c.created_at[:16].replace('T',' ') }}</td>
+      <td>{{ c.title }}</td>
+      <td>
+        {% if c.status == 'completed' %}
+          <span class="badge badge--handled">Завершена</span>
+        {% else %}
+          <span class="badge badge--new">Черновик</span>
+        {% endif %}
+      </td>
+      <td style="white-space:nowrap;">
+        <a class="icon-link" href="{{ url_for('admin_inventory_view', check_id=c.id) }}">{{ '👁 Открыть' if c.status == 'completed' else '✏ Заполнить' }}</a>
+        <a class="icon-link icon-link--danger" href="{{ url_for('admin_inventory_delete', check_id=c.id) }}" onclick="return confirm('Удалить инвентаризацию из истории?');">🗑</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state" style="margin-top:20px;">Инвентаризации ещё не проводились.</div>
+{% endif %}
+
+{% endblock %}

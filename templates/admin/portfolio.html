@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+{% from "_macros.html" import media %}
+{% block admin_content %}
+
+<h1>Портфолио работ</h1>
+<p style="color:var(--muted);">Примеры проектов, которые видят посетители сайта.</p>
+
+{% if items %}
+<table class="admin-table">
+  <thead>
+    <tr><th>#</th><th>Фото</th><th>Название</th><th>Метка</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.id }}</td>
+      <td style="width:64px;">{{ media(item.image, '📷', '', style='width:56px;height:42px;') }}</td>
+      <td>{{ item.title }}</td>
+      <td>{{ item.tag or '—' }}</td>
+      <td>
+        <a class="icon-link icon-link--danger" href="{{ url_for('admin_portfolio_delete', item_id=item.id) }}" onclick="return confirm('Удалить работу?');">🗑 Удалить</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state" style="margin-top:20px;">Работ пока нет.</div>
+{% endif %}
+
+<div class="admin-form">
+  <h3 style="margin-top:0;">Добавить работу</h3>
+  <form method="post" enctype="multipart/form-data">
+    <div class="form-field">
+      <label for="w-title">Название</label>
+      <input id="w-title" type="text" name="title" required>
+    </div>
+    <div class="form-field">
+      <label for="w-tag">Метка</label>
+      <input id="w-tag" type="text" name="tag" placeholder="Тюнинг / Ремонт">
+    </div>
+    <div class="form-field">
+      <label for="w-desc">Описание</label>
+      <textarea id="w-desc" name="description"></textarea>
+    </div>
+    <div class="form-field">
+      <label for="w-image">Фото</label>
+      <input id="w-image" type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
+      <div style="color:var(--muted); font-size:12px; margin-top:4px;">JPG, PNG, WEBP или GIF, до 8 МБ. Можно оставить пустым — на сайте будет плейсхолдер.</div>
+    </div>
+    <button type="submit" class="btn btn--accent">Добавить</button>
+  </form>
+</div>
+
+{% endblock %}

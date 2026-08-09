@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+
+<h1>Обзор</h1>
+<p style="color:var(--muted);">Сводка по сайту. Прайс-лист и сервисные центры — общие данные с Telegram-ботом.</p>
+
+<div class="stat-cards">
+  <div class="stat-card"><div class="n">{{ stats.orders_new }}</div><div class="l">Новых заявок</div></div>
+  <div class="stat-card"><div class="n">{{ stats.products }}</div><div class="l">Позиций в витрине</div></div>
+  <div class="stat-card"><div class="n">{{ stats.portfolio }}</div><div class="l">Работ в портфолио</div></div>
+  <div class="stat-card"><div class="n">{{ stats.price_items }}</div><div class="l">Позиций в прайс-листе</div></div>
+  <div class="stat-card"><div class="n">{{ stats.centers }}</div><div class="l">Сервисных центров</div></div>
+  <div class="stat-card"><div class="n" style="{{ 'color:var(--danger);' if stats.low_stock }}">{{ stats.low_stock }}</div><div class="l">Мало на складе</div></div>
+</div>
+
+<p style="margin-top:24px; display:flex; gap:12px; flex-wrap:wrap;">
+  {% if stats.orders_new %}
+  <a href="{{ url_for('admin_orders') }}" class="btn btn--accent">Новые заявки →</a>
+  {% endif %}
+  <a href="{{ url_for('admin_warehouse') }}" class="btn btn--ghost">Склад →</a>
+</p>
+
+{% endblock %}
